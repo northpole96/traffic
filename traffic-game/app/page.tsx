@@ -356,6 +356,31 @@ export default function Home() {
         ctx.stroke();
       });
 
+      // Draw Current Path Highlight
+      if (vehicleRef.current.waypoints.length > 0) {
+        ctx.beginPath();
+
+        // Start from vehicle's current position
+        const [startX, startY] = project(vehicleRef.current.pos[0], vehicleRef.current.pos[1]);
+        ctx.moveTo(startX, startY);
+
+        // Draw through all remaining waypoints
+        vehicleRef.current.waypoints.forEach(wp => {
+          const [x, y] = project(wp[0], wp[1]);
+          ctx.lineTo(x, y);
+        });
+
+        ctx.strokeStyle = "#22d3ee"; // Cyan highlight
+        ctx.lineWidth = settings.current.lineWidth + 2;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.globalAlpha = 0.8;
+        ctx.stroke();
+
+        // Reset alpha
+        ctx.globalAlpha = 1;
+      }
+
       // Draw Hovered Intersection Highlight
       if (mouseState.current.hoveredNode && data.nodes[mouseState.current.hoveredNode]) {
         const hoverCoords = data.nodes[mouseState.current.hoveredNode];

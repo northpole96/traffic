@@ -47,6 +47,7 @@ export default function Home() {
     isDragging: false,
     lastX: 0,
     lastY: 0,
+    hoveredNode: null as string | null,
   });
 
   const boundsRef = useRef({ minX: 0, minY: 0, maxX: 0, maxY: 0 });
@@ -355,15 +356,37 @@ export default function Home() {
         ctx.stroke();
       });
 
+      // Draw Hovered Intersection Highlight
+      if (mouseState.current.hoveredNode && data.nodes[mouseState.current.hoveredNode]) {
+        const hoverCoords = data.nodes[mouseState.current.hoveredNode];
+        const [hx, hy] = project(hoverCoords[0], hoverCoords[1]);
+
+        // Outer glow ring
+        ctx.beginPath();
+        ctx.arc(hx, hy, 12, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(59, 130, 246, 0.4)";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Inner highlight dot
+        ctx.beginPath();
+        ctx.arc(hx, hy, 5, 0, Math.PI * 2);
+        ctx.fillStyle = "#3b82f6";
+        ctx.fill();
+        ctx.strokeStyle = "white";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
       // Draw Target
       if (vehicleRef.current.target) {
         const [tx, ty] = project(vehicleRef.current.target[0], vehicleRef.current.target[1]);
         ctx.fillStyle = settings.current.targetColor;
         ctx.beginPath();
-        ctx.arc(tx, ty, 4, 0, Math.PI * 2);
+        ctx.arc(tx, ty, 6, 0, Math.PI * 2);
         ctx.fill();
         ctx.strokeStyle = "white";
-        ctx.lineWidth = 1;
+        ctx.lineWidth = 2;
         ctx.stroke();
       }
 
@@ -409,6 +432,10 @@ export default function Home() {
       }
       mouseState.current.lastX = e.clientX;
       mouseState.current.lastY = e.clientY;
+
+      // Update hovered node for highlight
+      const [lng, lat] = unproject(e.clientX, e.clientY);
+      mouseState.current.hoveredNode = findNearestNode(lng, lat);
     };
     canvas.addEventListener("mousedown", handleMouseDown);
     window.addEventListener("mousemove", handleMouseMove);
